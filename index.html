@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
 
-<title>L∞P — M4NU</title>
+<title>M4NU</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -437,7 +437,7 @@ body.galaxy-background #screen {
 
 #album-title {
     position: relative;
-    font-family: 'Orbitron', 'Syne', sans-serif;
+    font-family: 'Michroma', 'Orbitron', sans-serif;
     font-size: clamp(35px, 7vw, 65px);
     font-weight: 900;
     line-height: 1;
@@ -674,6 +674,86 @@ body.galaxy-background #replay-video {
     }
 }
 
+
+/* ===================================
+   DISCORD BUTTON
+=================================== */
+
+#bottom-actions {
+    transition: opacity .4s ease, visibility 0s linear .4s;
+}
+
+body.release-sequence-active #bottom-actions {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition-delay: 0s;
+}
+
+body:not(.release-sequence-active) #bottom-actions {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+#discord-button {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    z-index: 30;
+
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: 50%;
+
+    background: rgba(0,0,0,.8);
+    color: white;
+
+    transition: .3s ease;
+}
+
+#discord-button svg {
+    width: 28px;
+    height: 28px;
+    display: block;
+}
+
+#discord-button:hover {
+    background: white;
+    color: black;
+    box-shadow: 0 0 25px rgba(255,255,255,.3);
+}
+
+@media(max-width:600px) {
+    #discord-button {
+        bottom: 18px;
+        left: 18px;
+        width: 46px;
+        height: 46px;
+    }
+
+}
+
+@media(max-width: 600px) {
+    #bottom-actions {
+        bottom: 18px;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .bottom-button {
+        padding: 11px 13px;
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+}
+
 </style>
 </head>
 
@@ -747,11 +827,11 @@ body.galaxy-background #replay-video {
         <img
             id="cover"
             src="cover.webp"
-            alt="L∞P — M4NU"
+            alt="Ł∞₱ — M4NU"
             draggable="false"
         >
 
-        <div id="album-title">L∞P</div>
+        <div id="album-title">Ł∞₱</div>
 
         <div id="artist">M4NU</div>
 
@@ -783,6 +863,28 @@ body.galaxy-background #replay-video {
 
 </main>
 
+
+<!-- BOTTOM ACTIONS -->
+
+<div id="bottom-actions">
+
+    <a
+        class="bottom-button"
+        id="discord-button"
+        href="https://discord.gg/r3GjAKS8d3"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="text-decoration:none;"
+        aria-label="Discord"
+    >
+        <svg viewBox="0 0 24 24" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M20.317 4.369A19.79 19.79 0 0 0 15.556 2.9l-.231.465a18.3 18.3 0 0 0-6.65 0l-.231-.465a19.79 19.79 0 0 0-4.761 1.469C1.041 8.2.31 11.936.697 15.61a19.9 19.9 0 0 0 5.983 3.036l1.482-2.034a12.7 12.7 0 0 1-2.33-1.119l.568-.439c4.49 2.071 9.382 2.071 13.2 0l.568.439a12.7 12.7 0 0 1-2.33 1.119l1.482 2.034a19.9 19.9 0 0 0 5.983-3.036c.453-4.257-.773-7.961-3.986-11.241ZM8.02 13.74c-.999 0-1.818-.918-1.818-2.041 0-1.122.802-2.041 1.818-2.041 1.032 0 1.835.919 1.818 2.041 0 1.123-.786 2.041-1.818 2.041Zm7.96 0c-.999 0-1.818-.918-1.818-2.041 0-1.122.802-2.041 1.818-2.041 1.032 0 1.835.919 1.818 2.041 0 1.123-.786 2.041-1.818 2.041Z"/>
+        </svg>
+    </a>
+
+</div>
+
+
 <script>
 
 /* ===================================
@@ -796,8 +898,10 @@ const START_DATE = new Date(
 
 // DATA DI USCITA
 const RELEASE_DATE = new Date(
-    "2026-12-24T19:00:00+01:00"
+    "2027-01-01T01:00:00+01:00"
 );
+
+const RELEASE_STATE_KEY = "loop-release-complete-2027-01-01";
 
 const RELEASE_DAY_ITALY = new Date(
     RELEASE_DATE.getTime() + 60 * 60 * 1000
@@ -1311,6 +1415,10 @@ function startRelease() {
     if (releaseStarted) return;
 
     releaseStarted = true;
+    try {
+        localStorage.setItem(RELEASE_STATE_KEY, "true");
+    } catch (_) {}
+    document.body.classList.add("release-sequence-active");
 
     stopMorseSequence();
     if (lastDayTimeoutId !== null) {
@@ -1366,6 +1474,7 @@ function showAlbumCover() {
     if (coverShown) return;
 
     coverShown = true;
+    document.body.classList.remove("release-sequence-active");
 
     // MOSTRA L'ALBUM SOPRA IL VIDEO ANCORA IN RIPRODUZIONE
     screen.classList.add("show-cover");
@@ -1394,6 +1503,11 @@ function showGalaxyBackground() {
 function replayVideo() {
 
     galaxyShown = false;
+    coverShown = false;
+    screen.classList.remove("show-cover");
+    screen.classList.add("show-video");
+    screen.classList.add("released");
+    document.body.classList.add("release-sequence-active");
     stopBackgroundAnimations();
     document.body.classList.remove("galaxy-background");
     video.currentTime = 0;
@@ -1612,11 +1726,27 @@ drawStars();
 updateMorseStar();
 
 
-// AGGIORNA IL COUNTDOWN
-update();
+let releaseAlreadyCompleted = Date.now() >= RELEASE_DATE.getTime();
 
-if (!releaseStarted) {
-    startCountdownMusic();
+try {
+    releaseAlreadyCompleted =
+        releaseAlreadyCompleted ||
+        localStorage.getItem(RELEASE_STATE_KEY) === "true";
+} catch (_) {}
+
+if (releaseAlreadyCompleted) {
+    releaseStarted = true;
+    stopMorseSequence();
+    stopBackgroundAnimations();
+    screen.classList.add("released");
+    showGalaxyBackground();
+} else {
+    // AGGIORNA IL COUNTDOWN
+    update();
+
+    if (!releaseStarted) {
+        startCountdownMusic();
+    }
 }
 
 // AGGIORNAMENTO OGNI SECONDO
@@ -1633,6 +1763,7 @@ const countdownInterval = setInterval(() => {
     update();
 
 }, 1000);
+
 
 
 </script>
